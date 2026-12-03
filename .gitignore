@@ -1,0 +1,5 @@
+# personal data / caches - never commit
+data/
+ArenaVault.exe
+dist/
+*.log

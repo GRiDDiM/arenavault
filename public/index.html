@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ArenaVault</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 aria-hidden=%22true%22%3E%3Cdefs%3E%3ClinearGradient id=%22lg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f3c463%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c07d1c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%223%22 y=%223%22 width=%2258%22 height=%2258%22 rx=%2214%22 fill=%22%231b1d24%22 stroke=%22url(%23lg)%22 stroke-width=%223.5%22/%3E%3Cg class=%22dial%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22none%22 stroke=%22url(%23lg)%22 stroke-width=%224%22/%3E%3Cg stroke=%22url(%23lg)%22 stroke-width=%223.2%22 stroke-linecap=%22round%22%3E%3Cline x1=%2232%22 y1=%2218%22 x2=%2232%22 y2=%2224%22/%3E%3Cline x1=%2232%22 y1=%2240%22 x2=%2232%22 y2=%2246%22/%3E%3Cline x1=%2218%22 y1=%2232%22 x2=%2224%22 y2=%2232%22/%3E%3Cline x1=%2240%22 y1=%2232%22 x2=%2246%22 y2=%2232%22/%3E%3Cline x1=%2222.1%22 y1=%2222.1%22 x2=%2226.3%22 y2=%2226.3%22/%3E%3Cline x1=%2237.7%22 y1=%2237.7%22 x2=%2241.9%22 y2=%2241.9%22/%3E%3Cline x1=%2241.9%22 y1=%2222.1%22 x2=%2237.7%22 y2=%2226.3%22/%3E%3Cline x1=%2226.3%22 y1=%2237.7%22 x2=%2222.1%22 y2=%2241.9%22/%3E%3C/g%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%225%22 fill=%22url(%23lg)%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#121318;--panel:#1b1d24;--panel2:#23262f;--line:#2f333e;--text:#e6e7eb;--dim:#9aa0ad;--acc:#e0a63a;--good:#4fbf7f;--bad:#e26060;--warn:#e0b84a;
+--W:#f3ecd2;--U:#5aa9e6;--B:#8d7f8f;--R:#e5694e;--G:#4fa86a;--C:#b9b4ad}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.primary{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:600}
+button.small{padding:2px 7px;font-size:12px}
+input[type=checkbox]{accent-color:var(--acc)}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;letter-spacing:.5px}header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;flex:none}nav button,header button,.wallet span{white-space:nowrap}
+.status{min-width:0;flex:1 1 auto}nav button{background:none;border-color:transparent}nav button.on{background:var(--panel2);border-color:var(--line);color:var(--acc)}
+.wallet{margin-left:auto;flex:none;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:12px}
+.wc{display:inline-flex;align-items:center;gap:3px}.wc i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.status{font-size:12px;color:var(--dim);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:flex;min-height:0}
+.view{display:none;flex:1;min-height:0}.view.on{display:flex}
+aside.filters{width:230px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:10px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+aside label.h{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:.6px}
+.row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.pip{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#111;opacity:.4}
+.pip.on{opacity:1;border-color:#fff}
+.tog{padding:2px 8px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-size:12px;opacity:.55;user-select:none}.tog.on{opacity:1;border-color:var(--acc);color:var(--acc)}
+.results{flex:1;display:flex;flex-direction:column;min-width:0}
+.resbar{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);color:var(--dim)}
+.grid{flex:1;overflow:auto;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.card{position:relative;flex:none;width:var(--cw,150px);height:calc(var(--cw,150px) * 1.3934);border-radius:8px;overflow:hidden;background:var(--panel2);cursor:pointer;user-select:none}
+.card .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:11px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card:hover{outline:2px solid var(--acc)}
+#peek{position:fixed;z-index:15;pointer-events:none;display:none;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#peek img{width:100%;border-radius:10px;display:block}
+#peek .t{padding:6px 4px 2px;font-size:12px;white-space:pre-wrap}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .ph{position:absolute;inset:0;padding:8px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.card .ph b{font-size:13px}
+.card.unowned img,.card.unowned .ph{filter:grayscale(1) brightness(.5)}
+.badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.8);border-radius:10px;padding:1px 7px;font-weight:700;font-size:12px}
+.badge.zero{color:var(--bad)}
+.badge.indeck{right:auto;left:6px;background:var(--acc);color:#111}
+.list{flex:1;overflow:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--dim);font-weight:600;cursor:pointer}
+tr:hover td{background:var(--panel2)}
+.mana{display:inline-flex;gap:1px;vertical-align:middle}.ms{display:inline-flex;width:15px;height:15px;border-radius:50%;font-size:9px;font-weight:700;align-items:center;justify-content:center;color:#111;background:var(--C)}
+.r-c{color:#ccc}.r-u{color:#9fc4d8}.r-r{color:#e3c46b}.r-m{color:#ec7b3c}
+/* deck panel */
+.deck{width:360px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.deck .top{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.deck .body{flex:1;overflow:auto;padding:6px 10px}
+.deck h4{margin:10px 0 3px;font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:.5px;display:flex;justify-content:space-between}
+.dl{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:4px}
+.dl:hover{background:var(--panel2)}.dl .q{width:20px;text-align:right;font-weight:700}.dl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dl .miss{color:var(--bad);font-size:11px}
+.dl button{padding:0 6px;font-size:12px;line-height:16px}
+.curve{display:flex;align-items:flex-end;gap:4px;height:70px;padding:4px 0}
+.curve div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.curve div span{position:absolute;top:-15px;width:100%;text-align:center;font-size:10px;color:var(--dim)}
+.curvel{display:flex;gap:4px}.curvel span{flex:1;text-align:center;font-size:10px;color:var(--dim)}
+.health div{font-size:12px;padding:1px 0}.ok{color:var(--good)}.wa{color:var(--warn)}.er{color:var(--bad)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:var(--dim)}.stats b{color:var(--text)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;max-width:900px;width:92%;max-height:90vh;overflow:auto;display:flex;gap:16px}
+.mbox img{width:300px;border-radius:12px}
+.mbox .txt{flex:1;white-space:pre-wrap}
+textarea{width:100%;min-height:180px;resize:vertical}
+.page{flex:1;overflow:auto;padding:16px 20px}
+.page h2{margin:0 0 10px;font-size:16px}
+.cards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.box h3{margin:0 0 4px;font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--good)}
+.muted{color:var(--dim)}
+.overlay{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#2a2418 0%,var(--bg) 60%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:20;transition:opacity .5s}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay .logo{width:120px;height:120px;filter:drop-shadow(0 0 24px rgba(224,166,58,.35))}
+.overlay .logo .dial{transform-origin:32px 32px;animation:spin 3.2s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes spin{0%{transform:rotate(0)}40%{transform:rotate(200deg)}60%{transform:rotate(160deg)}100%{transform:rotate(360deg)}}
+.overlay .word{font-size:38px;font-weight:700;letter-spacing:1px}.overlay .word span{color:var(--acc)}
+.overlay .tag{color:var(--dim);margin-top:-8px}
+.prog{width:340px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c07d1c,#f3c463);transition:width .4s}
+.prog.indet i{width:35%;animation:indet 1.2s ease-in-out infinite}@keyframes indet{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.credit{position:absolute;bottom:22px;color:var(--dim);font-size:12px;letter-spacing:.5px}
+.about{margin-top:14px;padding:12px;border-radius:8px;background:var(--panel2);display:flex;gap:12px;align-items:center}
+.legal{font-size:11px;color:var(--dim);margin-top:10px}
+.tip{color:var(--dim);font-size:12px;max-width:420px;text-align:center;min-height:34px}
+header .logo{width:28px;height:28px}
+header .brand{display:flex;align-items:center;gap:8px}
+.helpbtn{width:30px;height:30px;border-radius:50%;padding:0;font-weight:700}
+.help{max-width:820px;flex-direction:column}
+.help h2{margin:0 0 4px}.help h3{margin:14px 0 4px;color:var(--acc);font-size:14px}
+.help ol,.help ul{margin:4px 0;padding-left:20px}.help li{margin:3px 0}
+.help .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.help .step{background:var(--panel2);border-radius:8px;padding:10px}.help .step .n{display:block;color:var(--acc);font-size:22px;font-weight:700}
+.banner{margin:10px 12px 0;padding:10px 14px;border:1px solid var(--acc);border-radius:8px;background:rgba(224,166,58,.08);display:flex;gap:12px;align-items:center}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+.form{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:center;max-width:620px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);padding:8px 14px;border-radius:8px;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c463"/><stop offset="1" stop-color="#c07d1c"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="14" fill="#1b1d24" stroke="url(#lg)" stroke-width="3.5"/><g class="dial"><circle cx="32" cy="32" r="18" fill="none" stroke="url(#lg)" stroke-width="4"/><g stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round"><line x1="32" y1="18" x2="32" y2="24"/><line x1="32" y1="40" x2="32" y2="46"/><line x1="18" y1="32" x2="24" y2="32"/><line x1="40" y1="32" x2="46" y2="32"/><line x1="22.1" y1="22.1" x2="26.3" y2="26.3"/><line x1="37.7" y1="37.7" x2="41.9" y2="41.9"/><line x1="41.9" y1="22.1" x2="37.7" y2="26.3"/><line x1="26.3" y1="37.7" x2="22.1" y2="41.9"/></g><circle cx="32" cy="32" r="5" fill="url(#lg)"/></g></svg><div class="word">Arena<span>Vault</span></div><div class="tag">Your MTG Arena collection, decks &amp; theorycrafting</div><div class="prog indet" id="prog"><i></i></div><div id="ovmsg" class="muted">Starting up...</div><div class="tip" id="tip"></div><div class="credit">by <b>GRiDDiM</b> · <span style="color:var(--acc)">ArcadeGridz</span></div></div>
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c463"/><stop offset="1" stop-color="#c07d1c"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="14" fill="#1b1d24" stroke="url(#lgh)" stroke-width="3.5"/><g class="dial"><circle cx="32" cy="32" r="18" fill="none" stroke="url(#lgh)" stroke-width="4"/><g stroke="url(#lgh)" stroke-width="3.2" stroke-linecap="round"><line x1="32" y1="18" x2="32" y2="24"/><line x1="32" y1="40" x2="32" y2="46"/><line x1="18" y1="32" x2="24" y2="32"/><line x1="40" y1="32" x2="46" y2="32"/><line x1="22.1" y1="22.1" x2="26.3" y2="26.3"/><line x1="37.7" y1="37.7" x2="41.9" y2="41.9"/><line x1="41.9" y1="22.1" x2="37.7" y2="26.3"/><line x1="26.3" y1="37.7" x2="22.1" y2="41.9"/></g><circle cx="32" cy="32" r="5" fill="url(#lgh)"/></g></svg><h1>Arena<span>Vault</span></h1></div>
+  <nav id="nav">
+    <button title="Browse and filter every card you own" data-v="collection" class="on">Collection</button>
+    <button title="Build decks by clicking cards" data-v="builder">Deck Builder</button>
+    <button title="Let ArenaVault build a deck from your cards" data-v="auto">Auto-Build</button>
+    <button title="Paste a deck from the internet: see what you own and what to craft" data-v="netdeck">Netdeck Check</button>
+    <button title="Your saved decks and your Arena decks" data-v="decks">My Decks</button>
+    <button title="How complete each set is" data-v="sets">Set Progress</button>
+  </nav>
+  <div class="wallet" id="wallet"></div>
+  <button class="primary" id="syncBtn" title="Arena must be running">Sync collection</button>
+  <span class="status" id="status"></span>
+  <button class="helpbtn" id="helpBtn" title="How to use ArenaVault">?</button>
+</header>
+<main>
+  <!-- shared filter sidebar lives in collection + builder -->
+  <aside class="filters" id="filters">
+    <input id="q" placeholder="Search name...  (t:goblin  o:draw)">
+    <label><input type="checkbox" id="qtext"> also search rules text</label>
+    <label class="h">Colors</label>
+    <div class="row" id="colors"></div>
+    <select id="cmode">
+      <option value="any">Includes any selected</option>
+      <option value="within">Fits within selected (deckbuilding)</option>
+      <option value="exact">Exactly these colors</option>
+      <option value="all">Includes all selected</option>
+    </select>
+    <label class="h">Rarity</label>
+    <div class="row" id="rar"></div>
+    <label class="h">Type</label>
+    <select id="type"><option value="">Any type</option><option>Creature</option><option>Instant</option><option>Sorcery</option><option>Artifact</option><option>Enchantment</option><option>Planeswalker</option><option>Land</option><option>Battle</option><option value="Legendary Creature">Legendary creature</option></select>
+    <label class="h">Mana value</label>
+    <div class="row" id="cmcs"></div>
+    <label class="h">Format</label>
+    <select id="fmt"><option value="">Any format</option></select>
+    <label class="h">Set</label>
+    <select id="set"><option value="">All sets</option></select>
+    <label class="h">Ownership</label>
+    <select id="own"><option value="owned">Owned</option><option value="all">All Arena cards</option><option value="missing">Not owned</option><option value="playset">Owned, less than 4</option></select>
+    <label class="h">Sort</label>
+    <select id="sort"><option value="name">Name</option><option value="cmc">Mana value</option><option value="color">Color</option><option value="rarity">Rarity</option><option value="set">Newest set</option><option value="owned">Copies owned</option></select>
+    <label><input type="checkbox" id="group" checked> combine printings</label>
+    <div class="row"><label class="h" style="flex:1">Card size</label><input type="range" id="size" min="110" max="260" value="150" style="width:110px"></div>
+    <button id="reset">Reset filters</button>
+  </aside>
+
+  <section class="view on" id="v-collection"><div class="results">
+    <div class="banner" id="syncBanner" style="display:none"><span style="font-size:22px">🔐</span><div style="flex:1"><b>Your collection isn't synced yet.</b> You're seeing every card on Arena. To see only the cards you own: open MTG Arena, click <b>Collection</b> in Arena once, then press <b>Sync collection</b> (top right). It takes a few seconds.</div><button class="primary" onclick="sync()">Sync now</button></div>
+    <div class="resbar"><span id="count"></span><span style="margin-left:auto"></span>
+      <select id="viewmode"><option value="grid">Images</option><option value="list">List</option></select></div>
+    <div class="grid" id="grid"></div><div class="list" id="listv" style="display:none"></div>
+  </div></section>
+
+  <section class="view" id="v-builder"><div class="results">
+    <div class="resbar"><span id="count2"></span><span class="muted">Click a card to add it · right-click to remove · shift-click for sideboard</span></div>
+    <div class="grid" id="grid2"></div>
+  </div>
+  <div class="deck">
+    <div class="top">
+      <div class="row"><select id="deckSel" style="flex:1"></select><button class="small" id="newDeck">New</button></div>
+      <input id="deckName" placeholder="Deck name">
+      <div class="row"><select id="deckFmt" style="flex:1"></select>
+        <button class="small" id="exportDeck" title="Copy in Arena import format">Export</button>
+        <button class="small" id="importDeck">Import</button>
+        <button class="small" id="dupDeck">Copy</button>
+        <button class="small" id="delDeck">Delete</button></div>
+    </div>
+    <div class="body" id="deckBody"></div>
+  </div></section>
+
+  <section class="view" id="v-auto"><div class="page">
+    <h2>Auto-Build from your collection</h2>
+    <p class="muted" style="max-width:700px">Choose a format, colors and a game plan. The builder only uses cards you own (unless you allow wildcards), follows a proven template for that plan (land count, curve, removal, card draw), picks dual lands you own, and splits basics by color. You can keep editing the result in the Deck Builder.</p>
+    <div class="form">
+      <label>Format</label><select id="aFmt"></select>
+      <label>Colors</label><div><select id="aGuild"></select> <span class="row" id="aColors" style="display:inline-flex;margin-left:8px"></span></div>
+      <label>Game plan</label><select id="aPlan">
+        <option value="any">Not sure: try every plan</option>
+        <option value="aggro">Aggro: cheap creatures, burn, attack fast</option>
+        <option value="midrange">Midrange: efficient threats and removal</option>
+        <option value="control">Control: removal, counters, card draw, few finishers</option>
+        <option value="tempo">Tempo: cheap evasive creatures and counters</option>
+        <option value="ramp">Ramp: mana acceleration into big threats</option>
+        <option value="spells">Spells: instants and sorceries with payoffs (prowess)</option>
+        <option value="tribal">Tribal: creature type synergy</option>
+      </select>
+      <label>Creature type</label><select id="aTribe"><option value="">(auto: biggest type you own)</option></select>
+      <label>Wildcards</label><label><input type="checkbox" id="aWC"> allow crafting with the wildcards I have</label>
+      <label>Variety</label><label><input type="range" id="aRand" min="0" max="10" value="2"> <span class="muted">higher = more random picks, so each build differs</span></label>
+      <span></span><div class="row"><button class="primary" id="aGo">Build</button><button id="aReset">Reset to defaults</button></div>
+    </div>
+    <div id="aOut" style="margin-top:16px"></div>
+  </div></section>
+
+  <section class="view" id="v-netdeck"><div class="page">
+    <h2>Netdeck Check</h2>
+    <p class="muted" style="max-width:720px">Paste a decklist in Arena format (from MTGGoldfish, Aetherhub, Untapped, MTGTop8, or any site's "Export to Arena"). You'll see what you own, the wildcards still needed, and owned cards that can stand in for missing ones.</p>
+    <div class="row" style="margin-bottom:8px"><a class="muted" href="https://www.mtggoldfish.com/metagame/historic" target="_blank">MTGGoldfish meta</a>·<a class="muted" href="https://aetherhub.com/Metagame/Historic-BO1/" target="_blank">Aetherhub meta</a>·<a class="muted" href="https://mtga.untapped.gg/meta" target="_blank">Untapped meta</a></div>
+    <textarea id="ndText" placeholder="Deck&#10;4 Lightning Strike (DMU) 137&#10;..."></textarea>
+    <div class="row" style="margin:8px 0"><input id="ndName" placeholder="Deck name" style="width:240px"><button class="primary" id="ndGo">Check</button></div>
+    <div id="ndOut"></div>
+  </div></section>
+
+  <section class="view" id="v-decks"><div class="page">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1">My Decks</h2><label><input type="checkbox" id="showPrecon"> show Arena precons</label><button id="reloadLogs">Re-read Arena log</button></div>
+    <div class="cards-row" id="deckCards"></div>
+  </div></section>
+
+  <section class="view" id="v-sets"><div class="page"><h2>Set Progress</h2><div id="setTable"></div></div></section>
+</main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<div id="peek"></div>
+
+<script>
+'use strict';
+// ================= state =================
+const S = { cards: [], byId: new Map(), groups: new Map(), col: {}, owned: new Map(), inv: null,
+  arenaDecks: [], myDecks: [], deck: null, view: 'collection', filt: {}, shown: [], page: 0 };
+const ARCADEGRIDZ = 'https://arcadegridz.com/?ref=arenavault';
+const APP_VERSION = '1.0.0';
+const COLORS = ['W','U','B','R','G'];
+const CNAME = {W:'White',U:'Blue',B:'Black',R:'Red',G:'Green',C:'Colorless',M:'Multicolor'};
+const RAR = {c:'Common',u:'Uncommon',r:'Rare',m:'Mythic'}; const RORD = {c:0,u:1,r:2,m:3};
+const FORMATS = [['standard','Standard'],['alchemy','Alchemy'],['historic','Historic'],['timeless','Timeless'],['pioneer','Pioneer / Explorer'],['brawl','Brawl (100)'],['standardbrawl','Standard Brawl'],['pauper','Pauper'],['gladiator','Gladiator']];
+const GUILDS = [['W','Mono White'],['U','Mono Blue'],['B','Mono Black'],['R','Mono Red'],['G','Mono Green'],
+ ['WU','Azorius'],['UB','Dimir'],['BR','Rakdos'],['RG','Gruul'],['GW','Selesnya'],['WB','Orzhov'],['UR','Izzet'],['BG','Golgari'],['RW','Boros'],['GU','Simic'],
+ ['WUB','Esper'],['UBR','Grixis'],['BRG','Jund'],['RGW','Naya'],['GWU','Bant'],['WBG','Abzan'],['URW','Jeskai'],['BGU','Sultai'],['RWB','Mardu'],['GUR','Temur'],['WUBRG','Five color']];
+const BASICS = {W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = (p, o) => fetch(p, o).then(r => r.json());
+function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function manaHTML(mc) {
+  if (!mc) return '';
+  return '<span class="mana">' + (mc.match(/\{[^}]+\}|\/\//g) || []).map(t => {
+    if (t === '//') return ' // ';
+    const s = t.slice(1, -1); const col = s.replace(/[^WUBRG]/g, '')[0];
+    return `<span class="ms" style="background:var(--${col || 'C'})">${esc(s.replace('/', ''))}</span>`;
+  }).join('') + '</span>';
+}
+const isLand = c => /\bLand\b/.test(c.t.split(' // ')[0]);
+const isBasic = c => /^Basic\b/.test(c.t) || /Basic Land/.test(c.t);
+const year = c => Number((c.rd || '2000').slice(0, 4));
+
+// ================= data load =================
+const TIPS = ['Tip: hover any card for a big preview with its full text.',
+  'Tip: in Deck Builder, shift-click adds to the sideboard and right-click removes a card.',
+  "Tip: Auto-Build with 'Not sure' tries every color and game plan and ranks them.",
+  'Tip: Netdeck Check shows owned substitutes for the cards you are missing.',
+  'Tip: Export copies a deck in Arena format. In Arena go to Decks, then Import.',
+  'Tip: re-sync after opening packs or crafting to keep your collection current.'];
+let tipI = Math.floor(Math.random() * TIPS.length);
+function nextTip() { const t = $('#tip'); if (t) t.textContent = TIPS[tipI++ % TIPS.length]; }
+nextTip(); const tipTimer = setInterval(nextTip, 4500);
+function setProg(msg) {
+  const m = String(msg || '').match(/(\d+)\s*\/\s*~?(\d+)/);
+  const pr = $('#prog');
+  if (m) { pr.classList.remove('indet'); pr.firstChild.style.width = Math.min(100, 100 * m[1] / m[2]) + '%'; } else pr.classList.add('indet');
+}
+async function boot() {
+  const t0 = Date.now();
+  for (;;) {
+    const st = await api('/api/state');
+    renderTop(st);
+    if (st.cardsReady) break;
+    $('#ovmsg').textContent = (st.status.cardsMsg || 'Preparing card database...') + ' (first launch only)'; setProg(st.status.cardsMsg);
+    if (st.status.cards === 'error') { $('#ovmsg').innerHTML = esc(st.status.cardsMsg) + '<br><button onclick="fetch(\'/api/refresh-cards\',{method:\'POST\'})">Retry</button>'; }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  $('#ovmsg').textContent = 'Opening the vault...'; setProg('');
+  const db = await api('/api/cards');
+  S.cards = db.cards;
+  for (const c of S.cards) S.byId.set(c.id, c);
+  await loadCollection();
+  await loadDecks();
+  buildUI();
+  await new Promise(r => setTimeout(r, Math.max(0, 1400 - (Date.now() - t0)))); // let the splash breathe
+  $('#overlay').classList.add('hide'); clearInterval(tipTimer);
+  setTimeout(() => $('#overlay').style.display = 'none', 600);
+  let seen = false; try { seen = localStorage.getItem('av_welcomed') === '1'; } catch {}
+  if (!seen) { showHelp(true); try { localStorage.setItem('av_welcomed', '1'); } catch {} }
+}
+function buildGroups() {
+  S.groups = new Map(); S.owned = new Map();
+  for (const c of S.cards) {
+    let g = S.groups.get(c.n);
+    if (!g) { g = { n: c.n, prints: [], owned: 0, rep: c }; S.groups.set(c.n, g); }
+    g.prints.push(c);
+    const q = S.col[c.id] || 0; g.owned += q;
+  }
+  for (const g of S.groups.values()) {
+    const ownedPrints = g.prints.filter(p => S.col[p.id]);
+    const pool = ownedPrints.length ? ownedPrints : g.prints;
+    g.rep = pool.reduce((a, b) => (b.rd || '') > (a.rd || '') ? b : a);
+    g.rarity = g.prints.reduce((m, p) => RORD[p.r] < RORD[m] ? p.r : m, 'm'); // cheapest wildcard needed
+    g.lg = new Set(g.prints.flatMap(p => p.lg));
+    if (isBasic(g.rep)) g.owned = 99;
+    S.owned.set(g.n, g.owned);
+  }
+}
+async function loadCollection() { const col = await api('/api/collection'); S.col = col.cards || {}; S.colMeta = col; buildGroups(); const b = $('#syncBanner'); if (b) b.style.display = Object.keys(S.col).length ? 'none' : ''; }
+async function loadDecks() {
+  const d = await api('/api/decks');
+  S.arenaDecks = d.arena || []; S.myDecks = d.mine || [];
+}
+function renderTop(st) {
+  const inv = st.inventory; S.inv = inv;
+  if (inv) $('#wallet').innerHTML =
+    [['C','#ccc',inv.WildCardCommons],['U','#9fc4d8',inv.WildCardUnCommons],['R','#e3c46b',inv.WildCardRares],['M','#ec7b3c',inv.WildCardMythics]]
+      .map(([k, c, v]) => `<span class="wc" title="${k} wildcards"><i style="background:${c}"></i>${v}</span>`).join('') +
+    `<span title="Gold">🪙 ${(inv.Gold || 0).toLocaleString()}</span><span title="Gems">💎 ${(inv.Gems || 0).toLocaleString()}</span>`;
+  const c = st.collection;
+  let msg = c ? `Collection: ${c.unique} cards · synced ${new Date(c.updated).toLocaleString()}` : 'Collection not synced yet — open Arena, then click Sync';
+  if (st.status.scan === 'running' || st.status.scan === 'error') msg = st.status.scanMsg;
+  $('#status').textContent = msg; $('#status').title = msg;
+}
+
+// ================= filters =================
+function buildUI() {
+  $('#colors').innerHTML = [...COLORS, 'C', 'M'].map(c => `<span class="pip" data-c="${c}" title="${CNAME[c]}" style="background:var(--${c === 'M' ? 'acc' : c})">${c}</span>`).join('');
+  $('#rar').innerHTML = Object.entries(RAR).map(([k, v]) => `<span class="tog r-${k}" data-r="${k}">${v}</span>`).join('');
+  $('#cmcs').innerHTML = [0,1,2,3,4,5,6,'7+'].map(v => `<span class="tog" data-m="${v}">${v}</span>`).join('');
+  const fmtOpts = FORMATS.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('#fmt').insertAdjacentHTML('beforeend', fmtOpts); $('#deckFmt').innerHTML = fmtOpts; $('#aFmt').innerHTML = fmtOpts;
+  $('#aFmt').value = 'historic';
+  const sets = new Map(); for (const c of S.cards) if (!sets.has(c.s) || (c.rd || '') < sets.get(c.s).rd) sets.set(c.s, { sn: c.sn, rd: c.rd || '' });
+  $('#set').insertAdjacentHTML('beforeend', [...sets].sort((a, b) => b[1].rd.localeCompare(a[1].rd)).map(([k, v]) => `<option value="${k}">${esc(v.sn)} (${k})</option>`).join(''));
+  $('#aGuild').innerHTML = '<option value="">Not sure: try all colors</option>' + GUILDS.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('#aGuild').value = '';
+  if (!Object.keys(S.col).length) $('#own').value = 'all';
+  document.querySelectorAll('#colors .pip, #rar .tog, #cmcs .tog').forEach(el => el.onclick = () => { el.classList.toggle('on'); refresh(); });
+  ['q','qtext','cmode','type','fmt','set','own','sort','group','viewmode'].forEach(id => $('#' + id).addEventListener('input', refresh));
+  $('#size').oninput = () => document.documentElement.style.setProperty('--cw', $('#size').value + 'px');
+  $('#reset').onclick = () => { document.querySelectorAll('.pip.on,.tog.on').forEach(e => e.classList.remove('on'));
+    ['q','type','fmt','set'].forEach(i => $('#' + i).value = ''); $('#qtext').checked = false; refresh(); };
+  $('#nav').onclick = e => { const v = e.target.dataset.v; if (v) show(v); };
+  $('#syncBtn').onclick = sync;
+  $('#helpBtn').onclick = () => showHelp(false);
+  $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  for (const g of ['grid', 'grid2']) {
+    const el = $('#' + g);
+    el.addEventListener('scroll', () => { if (el.scrollTop + el.clientHeight > el.scrollHeight - 600) renderMore(el); });
+  }
+  initBuilder(); initAuto(); initNetdeck();
+  $('#showPrecon').onchange = renderDecks;
+  $('#reloadLogs').onclick = async () => { const r = await api('/api/reload-logs', { method: 'POST' }); await loadDecks(); renderDecks(); toast(`Read ${r.decks} decks from the Arena log`); };
+  refresh();
+}
+function show(v) {
+  S.view = v;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $('#filters').style.display = (v === 'collection' || v === 'builder') ? '' : 'none';
+  if (v === 'builder') { if ($('#cmode').value === 'any') $('#cmode').value = 'within'; refresh(); renderDeck(); }
+  if (v === 'collection') refresh();
+  if (v === 'decks') renderDecks();
+  if (v === 'sets') renderSets();
+}
+function colorsOf(c) { return c.c ? c.c.split('') : []; }
+function matchColors(c, sel, mode) {
+  if (!sel.length) return true;
+  const cc = colorsOf(c); const wantC = sel.includes('C'), wantM = sel.includes('M');
+  const cols = sel.filter(x => COLORS.includes(x));
+  if (mode === 'within') return cc.every(x => cols.includes(x)) && (cc.length || wantC || isLand(c) || cols.length > 0);
+  if (mode === 'exact') { if (wantC && !cc.length) return true; return cc.length === cols.length && cols.every(x => cc.includes(x)) && (!wantM || cc.length > 1); }
+  if (mode === 'all') return cols.every(x => cc.includes(x)) && (!wantM || cc.length > 1) && (!wantC || !cc.length);
+  return (wantC && !cc.length) || (wantM && cc.length > 1) || cols.some(x => cc.includes(x));
+}
+function readFilters() {
+  const f = {};
+  f.q = $('#q').value.trim().toLowerCase(); f.qtext = $('#qtext').checked;
+  f.colors = [...document.querySelectorAll('#colors .pip.on')].map(e => e.dataset.c); f.cmode = $('#cmode').value;
+  f.rar = [...document.querySelectorAll('#rar .tog.on')].map(e => e.dataset.r);
+  f.cmc = [...document.querySelectorAll('#cmcs .tog.on')].map(e => e.dataset.m);
+  f.type = $('#type').value; f.fmt = $('#fmt').value; f.set = $('#set').value; f.own = $('#own').value;
+  f.sort = $('#sort').value; f.group = $('#group').checked;
+  if (S.view === 'builder' && S.deck) { f.fmt = f.fmt || S.deck.format; }
+  return f;
+}
+function textMatch(c, f) {
+  if (!f.q) return true;
+  return f.q.split(/\s+/).every(tok => {
+    let m;
+    if ((m = tok.match(/^t:(.+)/))) return c.t.toLowerCase().includes(m[1]);
+    if ((m = tok.match(/^o:(.+)/))) return (c.o || '').toLowerCase().includes(m[1]);
+    return c.n.toLowerCase().includes(tok) || c.t.toLowerCase().includes(tok) || (f.qtext && (c.o || '').toLowerCase().includes(tok));
+  });
+}
+function filterItems(f) {
+  const items = [];
+  const src = f.group ? [...S.groups.values()].map(g => ({ c: g.rep, owned: g.owned, g }))
+    : S.cards.map(c => ({ c, owned: isBasic(c) ? 99 : (S.col[c.id] || 0), g: S.groups.get(c.n) }));
+  for (const it of src) {
+    const c = it.c;
+    if (f.own === 'owned' && !it.owned) continue;
+    if (f.own === 'missing' && it.owned) continue;
+    if (f.own === 'playset' && (!it.owned || it.owned >= 4)) continue;
+    if (f.set && (f.group ? !it.g.prints.some(p => p.s === f.set) : c.s !== f.set)) continue;
+    if (f.fmt && !(f.group ? it.g.lg.has(f.fmt) : c.lg.includes(f.fmt))) continue;
+    if (f.rar.length && !f.rar.includes(c.r)) continue;
+    if (f.type && !c.t.includes(f.type)) continue;
+    if (f.cmc.length) { const v = c.cmc >= 7 ? '7+' : String(c.cmc); if (!f.cmc.includes(v)) continue; }
+    if (!matchColors(c, f.colors, f.cmode)) continue;
+    if (!textMatch(c, f)) continue;
+    items.push(it);
+  }
+  const ck = c => { const cc = colorsOf(c); return cc.length > 1 ? 6 : cc.length ? COLORS.indexOf(cc[0]) : isLand(c) ? 8 : 7; };
+  const by = { name: (a, b) => a.c.n.localeCompare(b.c.n), cmc: (a, b) => a.c.cmc - b.c.cmc || a.c.n.localeCompare(b.c.n),
+    color: (a, b) => ck(a.c) - ck(b.c) || a.c.cmc - b.c.cmc || a.c.n.localeCompare(b.c.n),
+    rarity: (a, b) => RORD[b.c.r] - RORD[a.c.r] || a.c.n.localeCompare(b.c.n),
+    set: (a, b) => (b.c.rd || '').localeCompare(a.c.rd || '') || a.c.n.localeCompare(b.c.n), owned: (a, b) => b.owned - a.owned || a.c.n.localeCompare(b.c.n) };
+  items.sort(by[f.sort]);
+  return items;
+}
+function refresh() {
+  if (!S.cards.length) return;
+  const f = readFilters(); S.filt = f;
+  S.shown = filterItems(f); S.page = 0;
+  const grid = S.view === 'builder' ? $('#grid2') : $('#grid');
+  const cnt = `${S.shown.length.toLocaleString()} ${f.group ? 'cards' : 'printings'}`;
+  $('#count').textContent = cnt; $('#count2').textContent = cnt;
+  const list = $('#viewmode').value === 'list' && S.view === 'collection';
+  $('#grid').style.display = list ? 'none' : ''; $('#listv').style.display = list ? '' : 'none';
+  if (list) return renderList();
+  grid.innerHTML = ''; grid.scrollTop = 0; renderMore(grid);
+}
+function deckQty(name) { if (!S.deck) return 0; let n = 0; for (const z of ['main', 'side', 'cmd']) for (const [id, q] of Object.entries(S.deck[z] || {})) { const c = S.byId.get(+id); if (c && c.n === name) n += q; } return n; }
+function tileHTML(it) {
+  const c = it.c; const inDeck = S.view === 'builder' ? deckQty(c.n) : 0;
+  return `<div class="card ${it.owned ? '' : 'unowned'}" data-id="${c.id}">
+    <div class="ph"><b>${esc(c.n)}</b>${manaHTML(c.mc)}<span class="muted">${esc(c.t)}</span></div>
+    <img loading="lazy" src="/img/${c.id}" onerror="this.remove()" alt="">
+    <span class="badge ${it.owned ? '' : 'zero'}">${it.owned >= 99 ? '∞' : '×' + it.owned}</span>
+    ${inDeck ? `<span class="badge indeck">${inDeck}</span>` : ''}<span class="nm">${esc(c.n)}</span></div>`;
+}
+function renderMore(grid) {
+  const per = 120; const start = S.page * per; if (start >= S.shown.length) return;
+  grid.insertAdjacentHTML('beforeend', S.shown.slice(start, start + per).map(tileHTML).join(''));
+  S.page++;
+}
+function renderList() {
+  $('#listv').innerHTML = `<table><tr><th>Own</th><th>Name</th><th>Cost</th><th>Type</th><th>Rarity</th><th>Set</th></tr>` +
+    S.shown.slice(0, 3000).map(it => `<tr data-id="${it.c.id}"><td>${it.owned >= 99 ? '∞' : it.owned}</td><td>${esc(it.c.n)}</td><td>${manaHTML(it.c.mc)}</td><td>${esc(it.c.t)}</td><td class="r-${it.c.r}">${RAR[it.c.r]}</td><td>${it.c.s}</td></tr>`).join('') + '</table>' +
+    (S.shown.length > 3000 ? '<p class="muted">Showing first 3000 - narrow your filters.</p>' : '');
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('.card, #listv tr[data-id]'); if (!el) return;
+  const c = S.byId.get(+el.dataset.id);
+  if (S.view === 'builder' && el.closest('#grid2')) { addToDeck(c, e.shiftKey ? 'side' : 'main', 1); el.outerHTML = tileHTML({ c, owned: S.owned.get(c.n) || 0 }); return; }
+  openCard(c);
+});
+document.addEventListener('contextmenu', e => {
+  const el = e.target.closest('#grid2 .card'); if (!el) return;
+  e.preventDefault(); const c = S.byId.get(+el.dataset.id);
+  removeByName(c.n, e.shiftKey ? 'side' : 'main'); el.outerHTML = tileHTML({ c, owned: S.owned.get(c.n) || 0 });
+});
+// big hover preview (works in every grid; shows name, cost, type and rules text)
+let peekT;
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('.card'); const pk = $('#peek');
+  if (!el) { clearTimeout(peekT); pk.style.display = 'none'; return; }
+  const c = S.byId.get(+el.dataset.id); if (!c) return;
+  clearTimeout(peekT);
+  peekT = setTimeout(() => {
+    pk.innerHTML = `<img src="/img/${c.id}" onerror="this.remove()"><div class="t"><b>${esc(c.n)}</b> ${manaHTML(c.mc)}\n<span class="muted">${esc(c.t)}${c.p != null ? ' · ' + c.p + '/' + c.tg : ''}</span>\n${esc(c.o)}\n<span class="muted">Owned: ${(S.owned.get(c.n) || 0) >= 99 ? '∞' : S.owned.get(c.n) || 0}</span></div>`;
+    const r = el.getBoundingClientRect(); const w = 312;
+    const left = r.right + w + 10 < innerWidth ? r.right + 10 : Math.max(4, r.left - w - 10);
+    pk.style.left = left + 'px'; pk.style.top = Math.max(4, Math.min(r.top - 40, innerHeight - 560)) + 'px';
+    pk.style.display = 'block';
+  }, 250);
+});
+document.addEventListener('scroll', () => { $('#peek').style.display = 'none'; }, true);
+function openCard(c) {
+  const g = S.groups.get(c.n);
+  $('#mbox').innerHTML = `<div><img src="/img/${c.id}" onerror="this.style.display='none'">${c.img2 ? `<br><img src="/img/${c.id}b" style="margin-top:8px">` : ''}</div>
+   <div class="txt"><h2 style="margin:0">${esc(c.n)} ${manaHTML(c.mc)}</h2><div class="muted">${esc(c.t)}${c.p != null ? ` · ${c.p}/${c.tg}` : ''}</div>
+   <p>${esc(c.o)}</p><div class="r-${c.r}">${RAR[c.r]} · ${esc(c.sn)} (${c.s} #${c.cn})</div>
+   <p class="muted">Legal in: ${[...g.lg].map(f => (FORMATS.find(x => x[0] === f) || [f, f])[1]).join(', ') || 'none'}</p>
+   <p><b>You own ${g.owned >= 99 ? 'unlimited' : g.owned}</b></p>
+   <div class="muted">Printings: ${g.prints.map(p => `${p.s}${S.col[p.id] ? ' ×' + S.col[p.id] : ''}`).join(' · ')}</div>
+   ${S.deck ? `<p><button onclick="addToDeck(S.byId.get(${c.id}),'main',1);this.textContent='Added ✓'">Add to ${esc(S.deck.name)}</button></p>` : ''}</div>`;
+  $('#modal').classList.add('on');
+}
+
+// ================= How to use =================
+function showHelp(welcome) {
+  $('#mbox').className = 'mbox help';
+  $('#mbox').innerHTML = `
+  <div class="row"><h2 style="flex:1">${welcome ? 'Welcome to ArenaVault 👋' : 'How to use ArenaVault'}</h2><button onclick="closeModal()">Close</button></div>
+  <div class="muted">Browse your MTG Arena collection, build and theorycraft decks outside the game, then send them back to Arena.</div>
+  <div class="steps">
+    <div class="step"><span class="n">1</span>Open <b>MTG Arena</b> and click <b>Collection</b> once.</div>
+    <div class="step"><span class="n">2</span>Click <b>Sync collection</b> (top right). ArenaVault reads your cards. It only reads and never changes the game.</div>
+    <div class="step"><span class="n">3</span>Build a deck, then <b>Export</b>. In Arena go to <b>Decks → Import</b>.</div>
+  </div>
+  <h3>The tabs</h3>
+  <ul>
+    <li><b>Collection</b>: filter by color, rarity, type, mana value, format, set and what you own. Hover a card for a big preview. Click it for details.</li>
+    <li><b>Deck Builder</b>: <kbd>click</kbd> a card to add it, <kbd>shift</kbd>+<kbd>click</kbd> for the sideboard, <kbd>right-click</kbd> to remove. The right panel shows the mana curve, a <i>deck check</i> (lands, colors, interaction) and how many wildcards you need.</li>
+    <li><b>Auto-Build</b>: pick a format (and colors and a game plan if you like) and press <b>Build</b>. Leave things on <i>Not sure</i> to try every color and plan and rank the best decks you can make right now.</li>
+    <li><b>Netdeck Check</b>: paste any decklist from MTGGoldfish, Aetherhub or Untapped. You'll see what you own, the wildcards still needed, and owned cards that can stand in for missing ones.</li>
+    <li><b>My Decks</b>: your ArenaVault decks plus the decks in your Arena account, with how much of each you own.</li>
+    <li><b>Set Progress</b>: how many playsets you have of each set.</li>
+  </ul>
+  <h3>Good to know</h3>
+  <ul>
+    <li>Your gold, gems and wildcards (top bar) come from Arena's log. In Arena, keep <b>Settings → Account → Detailed Logs (Plugin Support)</b> turned on.</li>
+    <li>Re-sync after opening packs or crafting.</li>
+    <li>Closing the ArenaVault window quits the app.</li>
+    <li>Auto-Build rates cards by what they do, their rarity and how new they are. It is not based on real match results, so treat its decks as strong starting points.</li>
+  </ul>
+  <div class="row" style="margin-top:12px">${welcome ? '<button class="primary" onclick="closeModal()">Let\'s go</button>' : ''}<span class="muted" style="margin-left:auto">Reopen this anytime with the <b>?</b> button.</span></div>
+  <div class="about"><div style="font-size:26px">🕹️</div><div style="flex:1"><b>Made by GRiDDiM.</b> Waiting in queue? Play free retro arcade games at <b>ArcadeGridz</b>.</div>
+    <a class="btnlink" href="${ARCADEGRIDZ}" target="_blank"><button class="primary small">Play ArcadeGridz</button></a></div>
+  <div class="legal">ArenaVault v${APP_VERSION} · © 2026 GRiDDiM · MIT License<br>ArenaVault is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images courtesy of Scryfall.</div>`;
+  $('#modal').classList.add('on');
+}
+function closeModal() { $('#modal').classList.remove('on'); $('#mbox').className = 'mbox'; }
+
+// ================= sync / import =================
+async function sync() {
+  $('#syncBtn').disabled = true; $('#status').textContent = 'Scanning Arena memory (10-60s)...';
+  const poll = setInterval(async () => renderTop(await api('/api/state')), 2000);
+  try {
+    const r = await api('/api/scan', { method: 'POST' });
+    if (r.error) { showImportFallback(r.error); }
+    else {
+      await loadCollection(); await loadDecks();
+      toast(`Synced: ${r.unique} different cards, ${r.total} total` + (r.deckCoverage != null ? ` · ${r.deckCoverage}% of your deck cards found` : ''), 5000);
+      if (r.deckCoverage != null && r.deckCoverage < 60) showImportFallback(`The scan found ${r.unique} cards but only ${r.deckCoverage}% of the cards in your decks, so it may have found the wrong data. Try opening Collection in Arena and syncing again.`);
+      $('#own').value = 'owned'; refresh();
+    }
+  } finally { clearInterval(poll); $('#syncBtn').disabled = false; renderTop(await api('/api/state')); }
+}
+function showImportFallback(msg) {
+  $('#mbox').innerHTML = `<div style="flex:1"><h3>Sync problem</h3><p>${esc(msg)}</p>
+   <p class="muted">Fallback: paste a collection export (lines like <code>4 Lightning Strike (DMU) 137</code> or CSV <code>count,name,set,number</code>) from another exporter tool.</p>
+   <textarea id="impText"></textarea><p><button class="primary" id="impGo">Import</button></p><div id="impRes"></div></div>`;
+  $('#modal').classList.add('on');
+  $('#impGo').onclick = async () => {
+    const r = await api('/api/import-collection', { method: 'POST', body: $('#impText').value });
+    $('#impRes').textContent = r.error || `Imported ${r.unique} cards. ${r.missedCount ? r.missedCount + ' lines not matched.' : ''}`;
+    if (!r.error) { await loadCollection(); refresh(); }
+  };
+}
+
+// ================= decks =================
+function newDeckObj(name, format) { return { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), name: name || 'New deck', format: format || 'historic', main: {}, side: {}, cmd: {}, updated: Date.now() }; }
+let saveT;
+function saveDecks() { clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/my-decks', { method: 'POST', body: JSON.stringify(S.myDecks) }), 400); }
+function initBuilder() {
+  if (!S.myDecks.length) S.myDecks.push(newDeckObj('New deck', 'historic'));
+  S.deck = S.myDecks[0];
+  $('#deckSel').onchange = () => { S.deck = S.myDecks.find(d => d.id === $('#deckSel').value); renderDeck(); refresh(); };
+  $('#newDeck').onclick = () => { const d = newDeckObj('New deck', S.deck ? S.deck.format : 'historic'); S.myDecks.unshift(d); S.deck = d; saveDecks(); renderDeck(); refresh(); };
+  $('#deckName').oninput = () => { S.deck.name = $('#deckName').value; S.deck.updated = Date.now(); saveDecks(); fillDeckSel(); };
+  $('#deckFmt').onchange = () => { S.deck.format = $('#deckFmt').value; saveDecks(); renderDeck(); refresh(); };
+  $('#delDeck').onclick = () => { if (!confirm(`Delete "${S.deck.name}"?`)) return; S.myDecks = S.myDecks.filter(d => d !== S.deck); if (!S.myDecks.length) S.myDecks.push(newDeckObj()); S.deck = S.myDecks[0]; saveDecks(); renderDeck(); refresh(); };
+  $('#dupDeck').onclick = () => { const d = JSON.parse(JSON.stringify(S.deck)); d.id = newDeckObj().id; d.name += ' (copy)'; S.myDecks.unshift(d); S.deck = d; saveDecks(); renderDeck(); };
+  $('#exportDeck').onclick = () => { navigator.clipboard.writeText(exportArena(S.deck)).then(() => toast('Copied! In Arena: Decks → Import')); };
+  $('#importDeck').onclick = () => {
+    $('#mbox').innerHTML = `<div style="flex:1"><h3>Import decklist (Arena format)</h3><textarea id="impDeck"></textarea><p><button class="primary" id="impDeckGo">Import as new deck</button></p></div>`;
+    $('#modal').classList.add('on');
+    $('#impDeckGo').onclick = () => { const d = parseDeckText($('#impDeck').value, 'Imported deck', S.deck.format); S.myDecks.unshift(d.deck); S.deck = d.deck; saveDecks(); $('#modal').classList.remove('on'); renderDeck(); refresh(); if (d.missed.length) toast('Not found: ' + d.missed.join(', '), 6000); };
+  };
+}
+function fillDeckSel() { $('#deckSel').innerHTML = S.myDecks.map(d => `<option value="${d.id}" ${d === S.deck ? 'selected' : ''}>${esc(d.name)}</option>`).join(''); }
+function addToDeck(c, zone, n) { if (!S.deck) return; const z = S.deck[zone]; z[c.id] = (z[c.id] || 0) + n; if (z[c.id] <= 0) delete z[c.id]; S.deck.updated = Date.now(); saveDecks(); renderDeck(); }
+function removeByName(name, zone) { const z = S.deck[zone]; const id = Object.keys(z).find(i => S.byId.get(+i) && S.byId.get(+i).n === name); if (id) addToDeck(S.byId.get(+id), zone, -1); }
+function deckEntries(d, zone) { return Object.entries(d[zone] || {}).map(([id, q]) => ({ c: S.byId.get(+id) || { id: +id, n: 'Unknown card #' + id, t: '', cmc: 0, r: 'c', mc: '', o: '', lg: [] }, q })); }
+function deckCount(d, zone) { return Object.values(d[zone] || {}).reduce((a, b) => a + b, 0); }
+const TYPE_ORDER = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
+const typeOf = c => isLand(c) ? 'Land' : (TYPE_ORDER.find(t => c.t.split(' // ')[0].includes(t)) || 'Other');
+function renderDeck() {
+  if (!S.deck) return;
+  fillDeckSel(); $('#deckName').value = S.deck.name; $('#deckFmt').value = S.deck.format;
+  const d = S.deck; let h = '';
+  const line = (e, zone) => {
+    const own = S.owned.get(e.c.n) || 0; const need = nameTotal(d, e.c.n); const miss = Math.max(0, Math.min(need, 99) - own);
+    return `<div class="dl"><span class="q">${e.q}</span><span class="nm" onclick="openCard(S.byId.get(${e.c.id}))" title="${esc(e.c.t)}">${esc(e.c.n)}</span>${manaHTML(e.c.mc)}
+     ${miss ? `<span class="miss" title="missing copies">-${miss}</span>` : ''}<button onclick="addToDeck(S.byId.get(${e.c.id}),'${zone}',1)">+</button><button onclick="addToDeck(S.byId.get(${e.c.id}),'${zone}',-1)">−</button></div>`;
+  };
+  const cmd = deckEntries(d, 'cmd'); if (cmd.length) h += `<h4>Commander / Companion</h4>` + cmd.map(e => line(e, 'cmd')).join('');
+  const main = deckEntries(d, 'main');
+  for (const t of [...TYPE_ORDER, 'Other']) {
+    const es = main.filter(e => typeOf(e.c) === t).sort((a, b) => a.c.cmc - b.c.cmc || a.c.n.localeCompare(b.c.n));
+    if (es.length) h += `<h4>${t}s<span>${es.reduce((a, e) => a + e.q, 0)}</span></h4>` + es.map(e => line(e, 'main')).join('');
+  }
+  const side = deckEntries(d, 'side'); if (side.length) h += `<h4>Sideboard<span>${deckCount(d, 'side')}</span></h4>` + side.map(e => line(e, 'side')).join('');
+  if (!main.length) h += '<p class="muted">Empty deck. Click cards on the left to add them, or use Auto-Build.</p>';
+  h += statsHTML(d);
+  $('#deckBody').innerHTML = h;
+  if (S.view === 'builder') {} // tiles refresh lazily
+}
+function nameTotal(d, name) { let n = 0; for (const z of ['main', 'side', 'cmd']) for (const e of deckEntries(d, z)) if (e.c.n === name) n += e.q; return n; }
+function wildcardNeeds(d) {
+  const need = { c: 0, u: 0, r: 0, m: 0 }; const missing = [];
+  const names = new Map();
+  for (const z of ['main', 'side', 'cmd']) for (const e of deckEntries(d, z)) { if (isBasic(e.c)) continue; names.set(e.c.n, (names.get(e.c.n) || 0) + e.q); }
+  let have = 0, total = 0;
+  for (const [n, q] of names) {
+    const g = S.groups.get(n); const own = S.owned.get(n) || 0; const m = Math.max(0, q - own);
+    total += q; have += q - m;
+    if (m && g) { need[g.rarity] += m; missing.push({ n, m, r: g.rarity }); }
+  }
+  return { need, missing, pct: total ? Math.round(100 * have / total) : 100 };
+}
+function wcHTML(need) {
+  const inv = S.inv || {}; const haveWC = { c: inv.WildCardCommons || 0, u: inv.WildCardUnCommons || 0, r: inv.WildCardRares || 0, m: inv.WildCardMythics || 0 };
+  return Object.keys(need).filter(k => need[k]).map(k => `<span class="${need[k] > haveWC[k] ? 'er' : 'ok'}">${need[k]} ${RAR[k]} <span class="muted">(have ${haveWC[k]})</span></span>`).join(' · ') || '<span class="ok">nothing — you own every card</span>';
+}
+
+// ---------- analysis / health ----------
+const TAGRX = {
+  removal: /(destroy|exile) (up to one )?target (creature|nonland permanent|permanent|artifact or creature|creature or planeswalker|planeswalker)|deals? (\d+|x) damage to (any target|target creature|another target)|target creature (an opponent controls )?gets -\d|fights? (target|up to one target|another target)|target opponent sacrifices|each opponent sacrifices a creature|return target (nonland permanent|creature) to its owner's hand/,
+  sweeper: /(destroy|exile) all (creatures|nonland|other creatures)|deals? \d+ damage to each (creature|other creature)|all creatures get -|each creature gets -/,
+  counter: /counter target (spell|noncreature|creature|instant|activated)/,
+  draw: /draw (a|two|three|four|x) cards?|draws? (two|three|x) cards|investigate|connive|discover \d|look at the top .* put .* into your hand/,
+  ramp: /add \{[wubrgc]\}|add (one|two|three) mana|search your library for (a|up to two) (basic )?lands?|put a land card from your hand onto the battlefield/,
+  face: /damage to (any target|each opponent|target player|target opponent)/,
+  payoff: /prowess|whenever you cast (an|a|your first) (instant|sorcery|noncreature)|instant (and|or) sorcery spells you cast cost/,
+  evasion: /\b(flying|menace|trample|can't be blocked|haste|ward)\b/,
+  tokens: /create .*token/,
+};
+function tagsOf(c) {
+  if (c._tags) return c._tags;
+  const o = (c.o || '').toLowerCase(); const t = {};
+  for (const [k, rx] of Object.entries(TAGRX)) if (rx.test(o)) t[k] = 1;
+  if (isLand(c)) t.ramp = 0;
+  c._tags = t; return t;
+}
+function pipsOf(c) { const p = {}; for (const m of (c.mc || '').matchAll(/\{([^}]+)\}/g)) for (const ch of m[1]) if (COLORS.includes(ch)) p[ch] = (p[ch] || 0) + 1; return p; }
+function landColors(c) {
+  const o = c.o || ''; const out = new Set();
+  if (isBasic(c)) { for (const [k, v] of Object.entries(BASICS)) if (c.n === v || c.t.includes(v)) out.add(k); return out; }
+  for (const [k, v] of Object.entries(BASICS)) if (c.t.includes(v)) out.add(k); // typed duals (e.g. "Land — Island Mountain")
+  for (const m of o.matchAll(/add ((?:\{[WUBRGC]\}(?:,? (?:or )?)?)+)/gi)) for (const ch of m[1].match(/[WUBRG]/g) || []) out.add(ch);
+  if (/any color|any one color|mana of any type/i.test(o)) COLORS.forEach(k => out.add(k));
+  if (/search your library for a basic land/i.test(o)) COLORS.forEach(k => out.add(k)); // fetch-style (approx)
+  return out;
+}
+function analyze(d) {
+  const main = deckEntries(d, 'main').concat(deckEntries(d, 'cmd'));
+  const a = { n: 0, lands: 0, spells: 0, creatures: 0, curve: [0,0,0,0,0,0,0,0], cmcSum: 0, tags: {}, pips: {}, sources: {}, maxReq: {}, colors: new Set(), illegal: [], over: [], twoDrops: 0 };
+  const fmt = d.format; const singleton = fmt === 'brawl' || fmt === 'standardbrawl';
+  const perName = new Map();
+  for (const { c, q } of main) {
+    a.n += q; perName.set(c.n, (perName.get(c.n) || 0) + q);
+    const g = S.groups.get(c.n); if (g && fmt && !g.lg.has(fmt)) a.illegal.push(c.n);
+    if (isLand(c)) { a.lands += q; for (const col of landColors(c)) a.sources[col] = (a.sources[col] || 0) + q; continue; }
+    a.spells += q; a.cmcSum += c.cmc * q; a.curve[Math.min(7, Math.floor(c.cmc))] += q;
+    if (c.cmc <= 2 && c.cmc >= 1) a.twoDrops += q;
+    if (/Creature/.test(c.t)) a.creatures += q;
+    const tg = tagsOf(c); for (const k in tg) if (tg[k]) a.tags[k] = (a.tags[k] || 0) + q;
+    const p = pipsOf(c);
+    for (const [col, n] of Object.entries(p)) {
+      a.colors.add(col); a.pips[col] = (a.pips[col] || 0) + n * q;
+      // Frank Karsten-style source targets for a 60-card deck
+      const req = n >= 3 ? 23 : n === 2 ? (c.cmc <= 3 ? 20 : 17) : (c.cmc <= 1 ? 14 : c.cmc <= 3 ? 13 : 10);
+      a.maxReq[col] = Math.max(a.maxReq[col] || 0, req);
+    }
+  }
+  for (const [n, q] of perName) { const g = S.groups.get(n); if (g && isBasic(g.rep)) continue; if (q > (singleton ? 1 : 4)) a.over.push(n); }
+  a.avg = a.spells ? a.cmcSum / a.spells : 0;
+  return a;
+}
+function healthChecks(d) {
+  const a = analyze(d); const out = [];
+  const fmt = d.format; const target = fmt === 'brawl' ? 100 : 60; const singleton = fmt === 'brawl' || fmt === 'standardbrawl';
+  const push = (lvl, msg) => out.push([lvl, msg]);
+  if (singleton) { if (a.n !== target) push(a.n > target ? 'er' : 'wa', `${a.n}/${target} cards (including commander)`); else push('ok', `${target} cards`); if (!deckCount(d, 'cmd')) push('wa', 'No commander set'); }
+  else if (a.n < 60) push('er', `Only ${a.n} cards: 60 minimum`); else push(a.n > 61 ? 'wa' : 'ok', `${a.n} cards${a.n > 61 ? ' (more than 60 makes your best cards show up less)' : ''}`);
+  const scale = a.n / 60 || 1;
+  const recLands = Math.round((Math.min(27, Math.max(20, 14.5 + 3.3 * a.avg))) * scale);
+  if (a.n >= 40) {
+    const diff = a.lands - recLands;
+    push(Math.abs(diff) <= 1 ? 'ok' : Math.abs(diff) <= 3 ? 'wa' : 'er', `${a.lands} lands, about ${recLands} suggested for an average mana value of ${a.avg.toFixed(2)}${diff < -1 ? ' (expect to miss land drops)' : diff > 1 ? ' (expect to draw too many lands)' : ''}`);
+  }
+  for (const col of a.colors) {
+    const need = Math.round((a.maxReq[col] || 0) * scale); const have = a.sources[col] || 0;
+    if (a.lands) push(have >= need ? 'ok' : have >= need - 3 ? 'wa' : 'er', `${CNAME[col]} sources: ${have} (want ≈${need})`);
+  }
+  const inter = (a.tags.removal || 0) + (a.tags.counter || 0) + (a.tags.sweeper || 0);
+  const minInter = Math.round(6 * scale);
+  push(inter >= minInter ? 'ok' : inter >= minInter - 3 ? 'wa' : 'er', `${inter} removal/counterspells${inter < minInter ? ': not much interaction' : ''}`);
+  if (a.n >= 40) {
+    if (a.creatures < 8 * scale && !(a.tags.draw >= 6)) push('wa', `${a.creatures} creatures and ${a.tags.draw || 0} card draw: few ways to win or keep cards flowing`);
+    if (a.twoDrops < 6 * scale) push('wa', `Only ${a.twoDrops} plays at mana value 1-2: slow start`);
+    const top = a.curve[5] + a.curve[6] + a.curve[7];
+    if (top > 8 * scale && !(a.tags.ramp >= 6)) push('wa', `${top} cards at mana value 5+ without much ramp: top-heavy`);
+  }
+  if (a.colors.size > 3 && a.lands) push('wa', `${a.colors.size} colors: mana will be shaky without many dual lands`);
+  if (a.over.length) push('er', 'Too many copies: ' + a.over.join(', '));
+  if (a.illegal.length) push('er', `Not legal in ${fmt}: ` + [...new Set(a.illegal)].join(', '));
+  return { a, out };
+}
+function statsHTML(d) {
+  const { a, out } = healthChecks(d); const w = wildcardNeeds(d);
+  const mx = Math.max(1, ...a.curve);
+  return `<h4>Mana curve <span>avg ${a.avg.toFixed(2)}</span></h4>
+   <div class="curve">${a.curve.map(v => `<div style="height:${v / mx * 100}%"><span>${v || ''}</span></div>`).join('')}</div>
+   <div class="curvel">${['0','1','2','3','4','5','6','7+'].map(x => `<span>${x}</span>`).join('')}</div>
+   <div class="stats" style="margin-top:6px"><span>Creatures <b>${a.creatures}</b></span><span>Lands <b>${a.lands}</b></span>
+    <span>Removal <b>${a.tags.removal || 0}</b></span><span>Counters <b>${a.tags.counter || 0}</b></span>
+    <span>Card draw <b>${a.tags.draw || 0}</b></span><span>Ramp <b>${a.tags.ramp || 0}</b></span>
+    <span>Pips ${COLORS.filter(c => a.pips[c]).map(c => `<span class="ms" style="background:var(--${c})">${a.pips[c]}</span>`).join('')}</span></div>
+   <h4>Deck check</h4><div class="health">${out.map(([l, m]) => `<div class="${l}">${l === 'ok' ? '✓' : l === 'wa' ? '⚠' : '✗'} ${esc(m)}</div>`).join('')}</div>
+   <h4>To finish this deck <span>${w.pct}% owned</span></h4><div style="font-size:12px">${wcHTML(w.need)}</div>`;
+}
+function exportArena(d) {
+  const ln = e => `${e.q} ${arenaName(e.c)} (${e.c.s}) ${e.c.cn}`;
+  let s = '';
+  const cmd = deckEntries(d, 'cmd'); if (cmd.length) s += 'Commander\n' + cmd.map(ln).join('\n') + '\n\n';
+  s += 'Deck\n' + deckEntries(d, 'main').map(ln).join('\n');
+  const side = deckEntries(d, 'side'); if (side.length) s += '\n\nSideboard\n' + side.map(ln).join('\n');
+  return s;
+}
+const isSplitCard = c => /\/\//.test(c.n) && !c.img2;
+function arenaName(c) { return isSplitCard(c) ? c.n.replace(' // ', ' /// ') : c.n.split(' // ')[0]; }
+function nameIndex() {
+  if (S._ni) return S._ni;
+  const m = new Map();
+  for (const g of S.groups.values()) { m.set(g.n.toLowerCase(), g); m.set(g.n.split(' // ')[0].toLowerCase(), g); m.set(g.n.replace(' // ', ' /// ').toLowerCase(), g); }
+  return S._ni = m;
+}
+function parseDeckText(text, name, format) {
+  const d = newDeckObj(name, format); const missed = []; let zone = 'main'; let sawBlankAfterMain = false;
+  const ni = nameIndex(); const bySet = new Map(S.cards.map(c => [c.s + '|' + c.cn, c]));
+  for (let raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { if (zone === 'main' && deckCount(d, 'main') > 0) sawBlankAfterMain = true; continue; }
+    const low = line.toLowerCase();
+    if (/^(deck|main ?deck|maindeck)$/.test(low)) { zone = 'main'; continue; }
+    if (/^sideboard/.test(low)) { zone = 'side'; continue; }
+    if (/^(commander|companion)/.test(low)) { zone = 'cmd'; continue; }
+    if (/^about|^name /.test(low)) { const m = line.match(/^name\s+(.+)/i); if (m) d.name = m[1]; continue; }
+    const m = line.match(/^(\d+)x?\s+(.+?)(?:\s+\(([A-Za-z0-9_]+)\)(?:\s+(\S+))?)?\s*$/);
+    if (!m) continue;
+    const z = (zone === 'main' && sawBlankAfterMain) ? 'side' : zone;
+    let c = m[3] && m[4] && bySet.get(m[3].toUpperCase() + '|' + m[4]);
+    if (!c) { const g = ni.get(m[2].toLowerCase()); if (g) c = g.rep; }
+    if (!c) { missed.push(m[2]); continue; }
+    d[z][c.id] = (d[z][c.id] || 0) + Number(m[1]);
+  }
+  return { deck: d, missed };
+}
+
+// ================= My Decks page =================
+function renderDecks() {
+  const pre = $('#showPrecon').checked;
+  const arena = S.arenaDecks.filter(d => (pre || !d.precon) && (d.main || []).length);
+  const card = (d, kind) => {
+    const dd = kind === 'arena' ? arenaToDeck(d) : d; const w = wildcardNeeds(dd); const n = deckCount(dd, 'main');
+    return `<div class="box"><h3>${esc(prettyName(d.name))}</h3><div class="muted">${kind === 'arena' ? 'In Arena' : 'ArenaVault'} · ${esc(d.format || '')} · ${n} cards</div>
+     <div class="bar"><i style="width:${w.pct}%"></i></div><div style="font-size:12px">${w.pct}% owned · ${wcHTML(w.need)}</div>
+     <div class="row" style="margin-top:6px"><button class="small" onclick="${kind === 'arena' ? `openArenaDeck('${d.id}')` : `openMyDeck('${d.id}')`}">${kind === 'arena' ? 'Copy to builder' : 'Edit'}</button></div></div>`;
+  };
+  $('#deckCards').innerHTML = `<h3 style="grid-column:1/-1;margin:4px 0">Theorycrafted (ArenaVault)</h3>` + S.myDecks.map(d => card(d, 'mine')).join('') +
+    `<h3 style="grid-column:1/-1;margin:14px 0 4px">From your Arena account</h3>` + (arena.map(d => card(d, 'arena')).join('') || '<p class="muted">No Arena decks found in the log yet.</p>');
+}
+const prettyName = n => String(n || '').replace(/^\?=\?Loc\/Decks\/Precon\//, 'Precon: ');
+const FMTMAP = { standard: 'standard', historic: 'historic', alchemy: 'alchemy', explorer: 'pioneer', pioneer: 'pioneer', timeless: 'timeless', brawl: 'brawl', historicbrawl: 'brawl', standardbrawl: 'standardbrawl', pauper: 'pauper', gladiator: 'gladiator' };
+function arenaToDeck(a) {
+  const d = newDeckObj(prettyName(a.name), FMTMAP[String(a.format || '').toLowerCase()] || 'historic');
+  for (const [z, k] of [['main', 'main'], ['side', 'side'], ['cmd', 'cmd']]) for (const [id, q] of a[k] || []) d[z][id] = (d[z][id] || 0) + q;
+  return d;
+}
+function openArenaDeck(id) { const a = S.arenaDecks.find(x => x.id === id); const d = arenaToDeck(a); S.myDecks.unshift(d); S.deck = d; saveDecks(); show('builder'); }
+function openMyDeck(id) { S.deck = S.myDecks.find(x => x.id === id); show('builder'); }
+
+// ================= Set progress =================
+function renderSets() {
+  const sets = new Map();
+  for (const g of S.groups.values()) {
+    if (isBasic(g.rep)) continue;
+    const s = g.prints.reduce((a, b) => (a.rd || '') < (b.rd || '') ? a : b); // first printing on Arena
+    let e = sets.get(s.s); if (!e) { e = { sn: s.sn, rd: s.rd || '', r: { c: [0, 0], u: [0, 0], r: [0, 0], m: [0, 0] } }; sets.set(s.s, e); }
+    e.r[s.r][1] += 4; e.r[s.r][0] += Math.min(4, g.owned);
+  }
+  const rows = [...sets].sort((a, b) => b[1].rd.localeCompare(a[1].rd));
+  $('#setTable').innerHTML = `<table><tr><th>Set</th>${Object.values(RAR).map(r => `<th>${r} playsets</th>`).join('')}<th>Total</th></tr>` + rows.map(([k, e]) => {
+    let h = 0, t = 0;
+    const cells = Object.keys(RAR).map(r => { const [o, n] = e.r[r]; h += o; t += n; return `<td>${n ? `${Math.round(100 * o / n)}% <span class="muted">(${o}/${n})</span>` : '-'}</td>`; }).join('');
+    return `<tr><td>${esc(e.sn)} <span class="muted">${k}</span></td>${cells}<td><b>${t ? Math.round(100 * h / t) : 0}%</b></td></tr>`;
+  }).join('') + '</table>';
+}
+
+// ================= AUTO-BUILD =================
+const PLANS = {
+  aggro:   { lands: 22, creatures: [20, 28], need: { removal: 4 }, caps: [0, 12, 14, 12, 6, 2, 0, 0], w: { creature: 1.6, evasion: 0.8, face: 1.2, removal: 0.7, draw: 0.1, counter: -0.5, sweeper: -3, ramp: -1 }, maxCmc: 5 },
+  midrange:{ lands: 24, creatures: [14, 22], need: { removal: 7, draw: 2 }, caps: [0, 6, 12, 12, 10, 6, 3, 2], w: { creature: 1, removal: 1.3, draw: 0.8, evasion: 0.4, face: 0.2, counter: 0.2, sweeper: 0.2 }, maxCmc: 7 },
+  control: { lands: 26, creatures: [2, 8], need: { removal: 8, draw: 6 }, caps: [0, 8, 12, 12, 10, 5, 4, 3], w: { creature: -0.4, removal: 1.6, sweeper: 1.6, counter: 1.4, draw: 1.4, evasion: 0.2 }, maxCmc: 8 },
+  tempo:   { lands: 23, creatures: [12, 20], need: { counter: 4, removal: 4 }, caps: [0, 12, 14, 10, 5, 2, 0, 0], w: { creature: 1, evasion: 1.3, counter: 1.3, draw: 0.8, removal: 0.9, sweeper: -2 }, maxCmc: 5 },
+  ramp:    { lands: 25, creatures: [10, 20], need: { ramp: 8, removal: 4 }, caps: [0, 6, 12, 10, 8, 8, 6, 6], w: { creature: 0.8, ramp: 2, removal: 0.8, draw: 0.6, big: 1.5 }, maxCmc: 10 },
+  spells:  { lands: 23, creatures: [4, 12], need: { removal: 6, draw: 4 }, caps: [0, 14, 14, 10, 6, 3, 1, 0], w: { creature: 0, spell: 1.3, payoff: 2.2, removal: 1, draw: 1, face: 0.8, counter: 0.6 }, maxCmc: 6 },
+  tribal:  { lands: 23, creatures: [20, 28], need: { removal: 4 }, caps: [0, 10, 14, 12, 8, 3, 1, 0], w: { creature: 1.2, tribe: 3, lord: 2.5, removal: 0.8, evasion: 0.5 }, maxCmc: 6 },
+};
+function initAuto() {
+  const paint = () => { const g = $('#aGuild').value; $('#aColors').innerHTML = g.split('').map(c => `<span class="ms" style="background:var(--${c});width:20px;height:20px">${c}</span>`).join(''); fillTribes(); };
+  $('#aGuild').onchange = paint; $('#aFmt').onchange = fillTribes; paint();
+  $('#aReset').onclick = () => { $('#aFmt').value = 'historic'; $('#aGuild').value = ''; $('#aPlan').value = 'any'; $('#aWC').checked = false; $('#aRand').value = 2; paint(); $('#aTribe').value = ''; $('#aOut').innerHTML = ''; };
+  $('#aGo').onclick = () => {
+    $('#aOut').innerHTML = '<p class="muted">Building...</p>';
+    setTimeout(() => {
+      const fmt = $('#aFmt').value, guild = $('#aGuild').value, planSel = $('#aPlan').value;
+      const opt = { wc: $('#aWC').checked, rand: +$('#aRand').value, tribe: $('#aTribe').value };
+      const plans = planSel === 'any' ? Object.keys(PLANS) : [planSel];
+      const guilds = guild ? [guild] : GUILDS.slice(0, 15).map(g => g[0]);
+      if (plans.length === 1 && guilds.length === 1) return showAutoResult([autoBuild(fmt, guild.split(''), planSel, opt)]);
+      const res = [];
+      for (const pl of plans) for (const g of guilds) res.push(autoBuild(fmt, g.split(''), pl, { ...opt, tribe: pl === 'tribal' ? opt.tribe : '' }));
+      res.sort((x, y) => y.rank - x.rank);
+      const seen = new Set(); const top = [];
+      for (const r of res) { const key = guild ? r.deck.name : r.deck.name.split(' ')[0]; if (seen.has(key)) continue; seen.add(key); top.push(r); if (top.length >= 8) break; }
+      showAutoResult(top, true);
+    }, 30);
+  };
+}
+function legalOwnedPool(fmt, cols, opt) {
+  const pool = [];
+  for (const g of S.groups.values()) {
+    const c = g.rep;
+    if (!g.lg.has(fmt) || isBasic(c)) continue;
+    const avail = g.owned || 0;
+    if (!avail && !opt.wc) continue;
+    const cc = (fmt === 'brawl' || fmt === 'standardbrawl') ? (c.ci ? c.ci.split('') : []) : colorsOf(c);
+    if (!isLand(c) && !cc.every(x => cols.includes(x))) continue;
+    if (/\b(Conspiracy|Scheme|Vanguard|Plane)\b/.test(c.t)) continue;
+    pool.push({ g, c, avail });
+  }
+  return pool;
+}
+function fillTribes() {
+  const fmt = $('#aFmt').value, cols = ($('#aGuild').value || 'WUBRG').split('');
+  const cnt = new Map();
+  for (const { c, avail } of legalOwnedPool(fmt, cols, {})) {
+    const m = c.t.match(/Creature — (.+)/); if (!m) continue;
+    for (const t of m[1].split(' // ')[0].split(' ')) cnt.set(t, (cnt.get(t) || 0) + Math.min(4, avail));
+  }
+  const top = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 30);
+  const cur = $('#aTribe').value;
+  $('#aTribe').innerHTML = '<option value="">(auto: biggest type you own)</option>' + top.map(([t, n]) => `<option value="${t}">${t} (${n})</option>`).join('');
+  $('#aTribe').value = top.some(([t]) => t === cur) ? cur : '';
+}
+function scoreCard(c, plan, P, ctx) {
+  const tg = tagsOf(c); const cre = /Creature/.test(c.t); const o = (c.o || '').toLowerCase();
+  let s = 1 + { c: 0, u: 0.35, r: 0.8, m: 1.1 }[c.r];
+  const y = year(c); s += y >= 2024 ? 0.6 : y >= 2021 ? 0.35 : y >= 2018 ? 0.15 : 0;
+  const w = P.w;
+  if (cre) {
+    s += (w.creature || 0);
+    const pw = parseFloat(c.p) || 0, th = parseFloat(c.tg) || 0;
+    s += Math.max(-1, Math.min(1.5, ((pw + th) - (c.cmc * 2 + 1)) * 0.35)); // stat efficiency
+    if (plan === 'aggro') s += Math.max(0, pw - c.cmc) * 0.3;
+  } else if (/Instant|Sorcery/.test(c.t)) s += (w.spell || 0);
+  for (const k of ['removal', 'sweeper', 'counter', 'draw', 'ramp', 'face', 'payoff', 'evasion']) if (tg[k]) s += (w[k] || 0);
+  if (plan === 'ramp' && c.cmc >= 5) s += w.big;
+  if (/Instant/.test(c.t)) s += 0.15;
+  if (ctx.tribe) {
+    if (cre && c.t.includes(ctx.tribe)) s += w.tribe || 0;
+    if (o.includes(ctx.tribe.toLowerCase())) s += w.lord || 0;
+  }
+  if (c.cmc > P.maxCmc) s -= 3;
+  if (c.cmc >= 5 && plan !== 'ramp' && plan !== 'control') s -= (c.cmc - 4) * 0.5;
+  if (/Planeswalker/.test(c.t)) s += 0.8;
+  if (/Aura/.test(c.t) && !tg.removal) s -= 0.8; // auras are risky
+  if (/^Legendary/.test(c.t)) s -= 0.05;
+  if (!o && !cre) s -= 0.5;
+  if (/can't attack|can't block|defender/.test(o) && plan === 'aggro') s -= 1;
+  if (/\{[WUBRG]\}\{[WUBRG]\}\{[WUBRG]\}/.test(c.mc || '')) s -= 0.3; // heavy color requirements
+  s += (Math.random() - 0.5) * (ctx.rand || 0) * 0.3;
+  return s;
+}
+function autoBuild(fmt, cols, plan, opt) {
+  const P = PLANS[plan]; const singleton = fmt === 'brawl' || fmt === 'standardbrawl';
+  const size = fmt === 'brawl' ? 100 : 60;
+  const inv = S.inv || {}; const wcLeft = { c: inv.WildCardCommons || 0, u: inv.WildCardUnCommons || 0, r: inv.WildCardRares || 0, m: inv.WildCardMythics || 0 };
+  const d = newDeckObj('', fmt); const notes = [];
+  let pool = legalOwnedPool(fmt, cols, opt);
+  // Commander for brawl: best legendary creature of exactly these colors (or a subset)
+  let commander = null;
+  if (singleton) {
+    const cands = pool.filter(x => x.avail && /Legendary/.test(x.c.t) && /Creature|Planeswalker/.test(x.c.t) && x.c.ci && x.c.ci.split('').every(z => cols.includes(z)));
+    cands.sort((a, b) => (b.c.ci.length - a.c.ci.length) || (scoreCard(b.c, plan, P, {}) - scoreCard(a.c, plan, P, {})));
+    commander = cands[0];
+    if (commander) { d.cmd[commander.c.id] = 1; cols = commander.c.ci.split(''); pool = pool.filter(x => x !== commander && (!x.c.ci || x.c.ci.split('').every(z => cols.includes(z)))); }
+    else notes.push('No legendary creature owned in these colors to use as commander.');
+  }
+  // tribe
+  let tribe = opt.tribe || '';
+  if (plan === 'tribal' && !tribe) {
+    const cnt = new Map();
+    for (const { c, avail } of pool) { const m = c.t.match(/Creature — (.+)/); if (!m || !avail) continue; for (const t of m[1].split(' // ')[0].split(' ')) cnt.set(t, (cnt.get(t) || 0) + Math.min(4, avail)); }
+    tribe = ([...cnt].sort((a, b) => b[1] - a[1])[0] || [''])[0];
+  }
+  const ctx = { tribe, rand: opt.rand };
+  const sizeNoCmd = size - (commander ? 1 : 0);
+  const landTarget = Math.round(P.lands * (fmt === 'brawl' ? 1.6 : 1)); // brawl 100 → ~38-42 lands
+  const spellsTarget = sizeNoCmd - landTarget;
+  const scale = spellsTarget / (60 - P.lands);
+  const caps = P.caps.map(x => Math.round(x * scale));
+  // prefer cards you own several copies of: 4-ofs make a deck consistent, 1-ofs don't
+  const spells = pool.filter(x => !isLand(x.c)).map(x => ({ ...x, s: scoreCard(x.c, plan, P, ctx) + (singleton ? 0 : (Math.min(opt.wc ? 4 : x.avail, 4) - 2.5) * 0.45) })).sort((a, b) => b.s - a.s);
+  const curve = [0,0,0,0,0,0,0,0]; let count = 0, creatures = 0; const tagCount = {};
+  const used = new Map();
+  const maxCre = Math.round(P.creatures[1] * scale);
+  const copiesFor = x => {
+    if (singleton) return 1;
+    let want = x.c.cmc >= 5 ? 2 : x.c.cmc >= 4 ? 3 : 4;
+    if (/^Legendary/.test(x.c.t)) want = Math.min(want, x.c.cmc <= 3 ? 3 : 2);
+    if (x.s > 4) want = Math.min(4, want + 1);
+    return want;
+  };
+  const take = (x, max) => {
+    const cmcB = Math.min(7, Math.floor(x.c.cmc)); const cre = /Creature/.test(x.c.t);
+    let n = Math.min(copiesFor(x), max == null ? 99 : max, spellsTarget - count, Math.max(0, caps[cmcB] - curve[cmcB]) || 0);
+    if (cre) n = Math.min(n, Math.max(0, maxCre - creatures));
+    const prev = used.get(x.g.n) || 0; n = Math.min(n, (singleton ? 1 : 4) - prev);
+    let own = Math.max(0, x.avail - prev); let craft = 0;
+    if (n > own) { if (!opt.wc) n = own; else { craft = Math.min(n - own, wcLeft[x.g.rarity]); n = own + craft; } }
+    if (n <= 0) return 0;
+    if (craft) wcLeft[x.g.rarity] -= craft;
+    d.main[x.c.id] = (d.main[x.c.id] || 0) + n; used.set(x.g.n, prev + n);
+    curve[cmcB] += n; count += n; if (cre) creatures += n;
+    for (const [k, v] of Object.entries(tagsOf(x.c))) if (v) tagCount[k] = (tagCount[k] || 0) + n;
+    return n;
+  };
+  // 1) role minimums
+  for (const [role, minimum] of Object.entries(P.need)) {
+    const want = Math.round(minimum * scale);
+    for (const x of spells) { if ((tagCount[role] || 0) >= want) break; if (tagsOf(x.c)[role]) take(x); }
+  }
+  // 2) creature minimum
+  const minCre = Math.round(P.creatures[0] * scale);
+  for (const x of spells) { if (creatures >= minCre) break; if (/Creature/.test(x.c.t)) take(x); }
+  // 3) best of the rest
+  for (const x of spells) { if (count >= spellsTarget) break; take(x); }
+  // 4) if caps were too strict, relax them
+  if (count < spellsTarget) { caps.fill(99); for (const x of spells) { if (count >= spellsTarget) break; take(x); } }
+  if (count < spellsTarget) notes.push(`Only found ${count} playable spells in your collection for this plan; added extra lands to reach ${size}.`);
+  // Lands
+  const pips = {}; for (const [id, q] of Object.entries(d.main).concat(Object.entries(d.cmd))) { const p = pipsOf(S.byId.get(+id)); for (const [k, v] of Object.entries(p)) pips[k] = (pips[k] || 0) + v * q; }
+  const deckCols = cols.filter(c => pips[c] || cols.length === 1);
+  const landSlots = sizeNoCmd - count;
+  let landsUsed = 0;
+  if (deckCols.length > 1) {
+    const nb = pool.filter(x => isLand(x.c)).map(x => {
+      const lc = landColors(x.c); const hits = deckCols.filter(c => lc.has(c)).length; const off = [...lc].filter(c => !cols.includes(c)).length;
+      let s = hits * 2 - (lc.size === 5 && deckCols.length < 3 ? 1 : 0) + { c: 0, u: 0.3, r: 0.8, m: 1 }[x.c.r] + (year(x.c) >= 2020 ? 0.3 : 0);
+      if (/enters (the battlefield )?tapped/i.test(x.c.o) && !/unless/i.test(x.c.o)) s -= plan === 'aggro' ? 2 : 0.8;
+      if (/Creature|Snow/.test(x.c.t)) s -= 1;
+      return { ...x, s, hits, off };
+    }).filter(x => x.hits >= 2).sort((a, b) => b.s - a.s);
+    const maxDual = Math.round(landSlots * (deckCols.length >= 3 ? 0.65 : 0.45));
+    for (const x of nb) {
+      if (landsUsed >= maxDual) break;
+      let n = Math.min(singleton ? 1 : 4, maxDual - landsUsed); let own = x.avail; let craft = 0;
+      if (n > own) { if (opt.wc && x.g.rarity !== 'm') { craft = Math.min(n - own, wcLeft[x.g.rarity]); n = own + craft; wcLeft[x.g.rarity] -= craft; } else n = own; }
+      if (n <= 0) continue;
+      d.main[x.c.id] = n; landsUsed += n;
+    }
+  } else if (plan !== 'aggro') {
+    // mono-color: allow a couple of good utility lands
+    const util = pool.filter(x => isLand(x.c) && x.avail && landColors(x.c).has(deckCols[0] || cols[0]) && !/enters (the battlefield )?tapped/i.test(x.c.o)).sort((a, b) => RORD[b.c.r] - RORD[a.c.r]).slice(0, 2);
+    for (const x of util) { const n = Math.min(singleton ? 1 : 2, x.avail); d.main[x.c.id] = n; landsUsed += n; }
+  }
+  // basics: hand them out one at a time to whichever color is furthest below its source target
+  const basics = landSlots - landsUsed;
+  const pc = deckCols.length ? deckCols : cols;
+  const tmp = analyze(d); const have = {}; const req = {};
+  for (const c of pc) { have[c] = tmp.sources[c] || 0; req[c] = Math.max(1, Math.round((tmp.maxReq[c] || 8) * sizeNoCmd / 60)); }
+  const add = {};
+  for (let i = 0; i < basics; i++) {
+    const c = pc.slice().sort((x, y) => ((have[y] / req[y]) - (have[x] / req[x])) * -1 || (pips[y] || 0) - (pips[x] || 0))[0];
+    add[c] = (add[c] || 0) + 1; have[c]++;
+  }
+  for (const [c, n] of Object.entries(add)) { const g = S.groups.get(BASICS[c]); if (g) d.main[g.rep.id] = (d.main[g.rep.id] || 0) + n; }
+  const guild = (GUILDS.find(x => x[0] === cols.join('')) || GUILDS.find(x => x[0].split('').sort().join() === [...cols].sort().join()) || ['', cols.join('')])[1];
+  d.name = `${guild} ${plan === 'tribal' && tribe ? tribe + 's' : plan[0].toUpperCase() + plan.slice(1)} (auto)`;
+  const { a, out } = healthChecks(d);
+  const errs = out.filter(o => o[0] === 'er').length, warns = out.filter(o => o[0] === 'wa').length;
+  const avgScore = spells.length ? Object.entries(d.main).reduce((acc, [id, q]) => { const x = spells.find(s => s.c.id === +id); return acc + (x ? x.s * q : 0); }, 0) / Math.max(1, count) : 0;
+  const score = avgScore * 10 - errs * 8 - warns * 3 - Math.max(0, spellsTarget - count) * 2;
+  // plan-neutral rank so different plans/colors can be compared fairly
+  let neutral = 0; for (const [id, q] of Object.entries(d.main)) { const c = S.byId.get(+id); if (c && !isLand(c)) neutral += scoreCard(c, 'midrange', PLANS.midrange, { rand: 0 }) * q; }
+  neutral /= Math.max(1, count);
+  const rank = neutral * 10 - errs * 8 - warns * 3 - Math.max(0, spellsTarget - count) * 2 + Math.min(count, spellsTarget) * 0.05;
+  return { deck: d, notes, score, rank, health: out, tribe, commander: commander && commander.c.n };
+}
+let autoResults = [];
+function showAutoResult(res, ranked) {
+  autoResults = res;
+  $('#aOut').innerHTML = (ranked ? '<h3>Strongest decks you can build right now, best first</h3>' : '') + '<div class="cards-row" style="' + (ranked ? '' : 'grid-template-columns:minmax(0,680px)') + '">' + res.map((r, i) => {
+    const d = r.deck; const w = wildcardNeeds(d);
+    const main = deckEntries(d, 'main').filter(e => !isLand(e.c)).sort((a, b) => a.c.cmc - b.c.cmc);
+    const lands = deckEntries(d, 'main').filter(e => isLand(e.c));
+    return `<div class="box"><h3>${esc(d.name)}</h3>
+      ${r.commander ? `<div>Commander: <b>${esc(r.commander)}</b></div>` : ''}
+      <div class="muted">${deckCount(d, 'main') + deckCount(d, 'cmd')} cards · strength ${(r.rank != null ? r.rank : r.score).toFixed(0)} · ${w.pct}% owned</div>
+      ${r.notes.map(n => `<div class="wa">⚠ ${esc(n)}</div>`).join('')}
+      <div class="health" style="margin:6px 0">${r.health.map(([l, m]) => `<div class="${l}">${l === 'ok' ? '✓' : l === 'wa' ? '⚠' : '✗'} ${esc(m)}</div>`).join('')}</div>
+      <details ${ranked ? '' : 'open'}><summary>Decklist</summary><div style="column-count:${ranked ? 1 : 2};font-size:12px;margin-top:4px">
+      ${main.map(e => `<div>${e.q} ${esc(e.c.n)} <span class="muted">${e.c.cmc}</span>${(S.owned.get(e.c.n) || 0) < e.q ? ' <span class="er">craft</span>' : ''}</div>`).join('')}
+      <div style="margin-top:4px">${lands.map(e => `<div>${e.q} ${esc(e.c.n)}</div>`).join('')}</div></div></details>
+      ${!w.missing.length ? '' : `<div style="font-size:12px;margin-top:4px">Wildcards: ${wcHTML(w.need)}</div>`}
+      <div class="row" style="margin-top:8px"><button class="primary small" onclick="saveAuto(${i})">Open in Deck Builder</button><button class="small" onclick="navigator.clipboard.writeText(exportArena(autoResults[${i}].deck));toast('Copied in Arena format')">Copy for Arena</button></div></div>`;
+  }).join('') + '</div>';
+}
+function saveAuto(i) { const d = autoResults[i].deck; S.myDecks.unshift(d); S.deck = d; saveDecks(); show('builder'); }
+
+// ================= NETDECK CHECK =================
+function initNetdeck() {
+  $('#ndGo').onclick = () => {
+    const { deck, missed } = parseDeckText($('#ndText').value, $('#ndName').value || 'Netdeck', $('#aFmt').value);
+    const fmts = FORMATS.map(f => f[0]).filter(f => deckEntries(deck, 'main').every(e => { const g = S.groups.get(e.c.n); return !g || g.lg.has(f); }));
+    if (fmts.length && !fmts.includes(deck.format)) deck.format = fmts[0];
+    const w = wildcardNeeds(deck); const cols = new Set();
+    for (const e of deckEntries(deck, 'main')) colorsOf(e.c).forEach(c => cols.add(c));
+    const subs = w.missing.map(m => ({ m, alts: substitutes(S.groups.get(m.n).rep, [...cols], deck.format, deck) }));
+    S._nd = { deck, subs };
+    $('#ndOut').innerHTML = `<div class="box"><h3>${esc(deck.name)}</h3>
+      <div class="bar"><i style="width:${w.pct}%"></i></div><div>${w.pct}% owned · legal in: ${fmts.map(f => FORMATS.find(x => x[0] === f)[1]).join(', ') || '?'}</div>
+      <div style="margin:6px 0">Wildcards needed: ${wcHTML(w.need)}</div>
+      ${missed.length ? `<div class="er">Not recognized: ${esc(missed.join(', '))}</div>` : ''}
+      ${subs.length ? `<table style="margin-top:8px"><tr><th>Missing</th><th>Rarity</th><th>Owned substitutes (similar role, cost and colors)</th></tr>
+        ${subs.map(({ m, alts }) => `<tr><td>${m.m}× ${esc(m.n)}</td><td class="r-${m.r}">${RAR[m.r]}</td><td style="white-space:normal">${alts.map(a => `<a href="#" onclick="openCard(S.byId.get(${a.id}));return false">${esc(a.n)}</a> <span class="muted">(${S.owned.get(a.n)})</span>`).join(' · ') || '<span class="muted">none found</span>'}</td></tr>`).join('')}</table>` : '<p class="ok">You own the whole deck!</p>'}
+      <div class="row" style="margin-top:10px"><button class="primary" onclick="ndSave(false)">Save as-is</button>${subs.length ? '<button onclick="ndSave(true)">Save with best substitutes</button>' : ''}</div></div>`;
+  };
+}
+function substitutes(c, cols, fmt, deck) {
+  const tg = tagsOf(c); const type = typeOf(c); const inDeck = new Set(deckEntries(deck, 'main').map(e => e.c.n));
+  const out = [];
+  for (const g of S.groups.values()) {
+    const x = g.rep;
+    if (!g.owned || inDeck.has(g.n) || isBasic(x) || (fmt && !g.lg.has(fmt))) continue;
+    if (typeOf(x) !== type && !(type !== 'Land' && typeOf(x) !== 'Land' && Object.keys(tg).some(k => tg[k] && tagsOf(x)[k]))) continue;
+    const xc = colorsOf(x); if (!xc.every(z => cols.includes(z))) continue;
+    if (type === 'Land') { const a = landColors(c), b = landColors(x); if ([...a].some(z => !b.has(z))) continue; }
+    let s = 0; const tx = tagsOf(x);
+    for (const k in tg) if (tg[k] && tx[k]) s += 3;
+    s -= Math.abs(x.cmc - c.cmc) * 1.5;
+    if (typeOf(x) === type) s += 2;
+    if (type === 'Creature') { const sub = (c.t.split('—')[1] || '').trim().split(' '); if (sub.some(t => t && x.t.includes(t))) s += 2; }
+    s += { c: 0, u: 0.3, r: 0.6, m: 0.8 }[x.r] + (year(x) >= 2021 ? 0.3 : 0);
+    if (s > 0) out.push({ x, s });
+  }
+  return out.sort((a, b) => b.s - a.s).slice(0, 4).map(o => o.x);
+}
+function ndSave(withSubs) {
+  const { deck, subs } = S._nd; const d = JSON.parse(JSON.stringify(deck)); d.id = newDeckObj().id;
+  if (withSubs) for (const { m, alts } of subs) {
+    if (!alts.length) continue;
+    let left = m.m;
+    for (const z of ['main', 'side']) for (const [id, q] of Object.entries(d[z])) {
+      const c = S.byId.get(+id); if (!c || c.n !== m.n || !left) continue;
+      const owned = Math.max(0, q - left); const swap = q - owned;
+      if (owned) d[z][id] = owned; else delete d[z][id];
+      let rem = swap;
+      for (const a of alts) { if (!rem) break; const can = Math.min(rem, (S.owned.get(a.n) || 0) - nameTotal(d, a.n)); if (can > 0) { d[z][a.id] = (d[z][a.id] || 0) + can; rem -= can; } }
+      left -= swap;
+    }
+    d.name = deck.name + ' (budget)';
+  }
+  S.myDecks.unshift(d); S.deck = d; saveDecks(); show('builder');
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[target=_blank]'); if (!a) return;
+  e.preventDefault(); fetch('/api/open?url=' + encodeURIComponent(a.href));
+});
+// keep-alive so the background server knows the window is open; tell it when we close
+setInterval(() => fetch('/api/ping').catch(() => {}), 20000);
+addEventListener('pagehide', () => navigator.sendBeacon('/api/bye'));
+let appToastShown = false;
+setInterval(async () => { if (appToastShown) return; try { const st = await api('/api/state'); if (st.status.app === 'created') { appToastShown = true; toast('ArenaVault shortcut added to your Desktop and Start menu. Use it from now on: no black window.', 9000); } } catch {} }, 4000);
+boot().catch(e => { $('#ovmsg').textContent = 'Error: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
